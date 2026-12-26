@@ -1,0 +1,32 @@
+#!/bin/sh
+# Wpisuje polozenie z ekranu Ustawienia do ustawien readsb i uruchamia go od nowa. Dziala jako root, dlatego
+# z pliku dashboardu przyjmuje tylko dwie liczby. Argumenty sa dla testu: plik polozenia, ustawienia readsb.
+set -eu
+from=${1:-/var/lib/adsb-dash/readsb-position}
+conf=${2:-/etc/default/readsb}
+ctl=${3:-systemctl}
+lat= lon= rest=
+read -r lat lon rest < "$from" || true
+number='^-?[0-9]{1,3}\.[0-9]{1,6}$'
+if [ -n "$rest" ] || ! printf '%s\n' "$lat" | grep -Eq "$number" || ! printf '%s\n' "$lon" | grep -Eq "$number" \
+  || ! awk -v a="$lat" -v b="$lon" 'BEGIN { exit !(a >= -90 && a <= 90 && b >= -180 && b <= 180) }'; then
+  echo "zle polozenie, readsb bez zmian" >&2; exit 1
+fi
+new=$conf.adsb-dash
+trap 'rm -f "$new"' EXIT
+cp -p "$conf" "$new" # zostaje wlasciciel i prawa
+sed -E "/^[[:space:]]*#/!{ s/--lat[ =][^ \"']+/--lat $lat/; s/--lon[ =][^ \"']+/--lon $lon/; }" "$conf" > "$new"
+for o in "--lat $lat" "--lon $lon"; do # ustawienia bez polozenia
+  grep -v '^[[:space:]]*#' "$new" | grep -qF -e "$o" || sed -i -E "s/^(DECODER_OPTIONS=[\"'])/\1$o /" "$new"
+  grep -v '^[[:space:]]*#' "$new" | grep -qF -e "$o" || { echo "nie wiem, gdzie wpisac polozenie w $conf" >&2; exit 1; }
+done
+cmp -s "$conf" "$new" && exit 0
+cp -p "$conf" "$conf.bak"
+mv "$new" "$conf"
+"$ctl" restart readsb
+sleep 2
+if ! "$ctl" is-active --quiet readsb; then
+  cp -p "$conf.bak" "$conf"; "$ctl" restart readsb
+  echo "readsb nie wstal z nowym polozeniem, wrocily stare ustawienia" >&2; exit 1
+fi
+echo "readsb: nowe polozenie"

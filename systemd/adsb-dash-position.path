@@ -1,0 +1,8 @@
+[Unit]
+Description=ADS-B Dash: nowe polozenie stacji dla readsb
+
+[Path]
+PathChanged=/var/lib/adsb-dash/readsb-position
+
+[Install]
+WantedBy=multi-user.target

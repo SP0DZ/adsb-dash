@@ -1,0 +1,12 @@
+[Unit]
+Description=ADS-B Dash: wpisuje polozenie stacji do ustawien readsb
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/adsb-dash-position
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/default

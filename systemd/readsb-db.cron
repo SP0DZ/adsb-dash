@@ -1,0 +1,5 @@
+#!/bin/sh
+# Baza samolotow dla readsb (rejestracja, typ, wlasciciel), raz w tygodniu: /etc/cron.weekly/readsb-db
+d=/usr/local/share/readsb-db; f=$d/aircraft.csv.gz
+mkdir -p $d
+curl -fsSL -m 300 -o $f.new https://github.com/wiedehopf/tar1090-db/raw/csv/aircraft.csv.gz && gzip -t $f.new && mv $f.new $f || { rm -f $f.new; exit 1; }

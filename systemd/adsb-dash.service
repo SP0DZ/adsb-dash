@@ -1,0 +1,26 @@
+[Unit]
+Description=ADS-B Dash
+After=network-online.target readsb.service
+Wants=network-online.target
+
+[Service]
+# Wlasny uzytkownik bez praw roota; program czyta /run/readsb, a zapisuje tylko swoje ustawienia
+User=adsb-dash
+Group=adsb-dash
+ExecStart=/usr/local/bin/adsb-dash -config /etc/adsb-dash/config.toml
+Restart=always
+RestartSec=5
+MemoryMax=96M
+StateDirectory=adsb-dash
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+# config.toml zapisuje ekran Ustawienia
+ReadWritePaths=/etc/adsb-dash
+
+[Install]
+WantedBy=multi-user.target

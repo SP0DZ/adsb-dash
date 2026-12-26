@@ -1,0 +1,25 @@
+# ADS-B Dash: skopiuj do /etc/adsb-dash/config.toml. Kazde pole jest opcjonalne.
+
+listen = ":80"
+
+[station]
+call = ""                # znak na tabliczce, np. "SP0ABC"
+town = ""                # miejscowosc pod znakiem
+flag = true              # znak na tle flagi kraju
+# Puste = polozenie z ustawien readsb.
+# lat = 52.2300
+# lon = 21.0100
+
+[readsb]
+# Skad brac dane: katalog z aircraft.json albo adres tar1090, np. "http://192.0.2.10/tar1090/data".
+source = "/run/readsb"
+
+[photos]
+# Zdjecia z Planespotters.net. Ich API chwilowo nie przyjmuje nowych uzytkownikow, wiec wlacz tylko wtedy,
+# gdy wolno Ci z niego korzystac: https://www.planespotters.net/photo/api
+enabled = false
+
+[control]
+password = ""            # haslo do Ustawien, co najmniej 8 znakow; puste = bez Ustawien
+login = "local"          # local = logowanie tylko z sieci lokalnej, public = takze z internetu
+login_path = ""          # wlasna nazwa strony logowania zamiast /login
